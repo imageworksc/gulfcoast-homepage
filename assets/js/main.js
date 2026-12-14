@@ -1,307 +1,373 @@
-/* Gulfcoast Boatworks – homepage interactions */
-(function () {
+/* ==========================================================================
+   Gulfcoast Boatworks — homepage interactions
+   --------------------------------------------------------------------------
+   Rules (shared with the Drupal-hosted sites):
+   - const / let only, arrow functions only, no globals (one IIFE).
+   - No inline styles: JS only toggles classes and sets CSS custom
+     properties (style.setProperty), the stylesheet does the rest.
+   - Ids are prefixed gc- where the Drupal theme could collide.
+
+    1. Helpers & media queries
+    2. Header (solid on scroll)
+    3. Mobile menu
+    4. Active nav link
+    5. Gallery: show more
+    6. Lightbox
+    7. Reveal on scroll
+    8. Quote form → email
+    9. Deep-link realign
+   10. Rolling button labels
+   11. Services accordion
+   12. Bento tiles: cursor glow
+   13. Magnetic buttons
+   14. Scroll-lit statements
+   15. Parallax collage (About)
+   16. Quality: scroll-expanding image
+   17. Scroll loop
+   18. Count-up numbers
+   19. Footer year
+   ========================================================================== */
+(() => {
   "use strict";
 
-  /* ---------- Header: solid on scroll ---------- */
-  const header = document.querySelector(".site-header");
-  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  /* 1. Helpers & media queries ------------------------------------------ */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const easeOut = (k) => 1 - Math.pow(1 - k, 3);
 
-  /* ---------- Mobile nav ---------- */
-  const toggle = document.querySelector(".nav-toggle");
-  const nav = document.getElementById("main-nav");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tablet = window.matchMedia("(max-width: 820px)");
+
+  const lockScroll = (on) => document.body.classList.toggle("gc-lock", on);
+
+  /* 2. Header (solid on scroll) ----------------------------------------- */
+  const header = $("#gc-nav");
+  const onHeaderScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
+  onHeaderScroll();
+  window.addEventListener("scroll", onHeaderScroll, { passive: true });
+
+  /* 3. Mobile menu ------------------------------------------------------ */
+  const toggle = $(".nav-toggle");
+  const nav = $("#gc-menu");
   const setNav = (open) => {
     nav.classList.toggle("open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    document.body.style.overflow = open ? "hidden" : "";
+    lockScroll(open);
   };
   toggle.addEventListener("click", () => setNav(!nav.classList.contains("open")));
-  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setNav(false)));
+  $$("a", nav).forEach((a) => a.addEventListener("click", () => setNav(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("open")) setNav(false);
+  });
 
-  /* ---------- Active nav link ---------- */
-  const links = [...document.querySelectorAll('.main-nav ul a[href^="#"]')];
-  const sections = links
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
-  const spy = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const id = "#" + e.target.id;
-        links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
-      });
-    },
-    { rootMargin: "-45% 0px -50% 0px" }
-  );
-  sections.forEach((s) => spy.observe(s));
+  /* 4. Active nav link -------------------------------------------------- */
+  const navLinks = $$('#gc-menu ul a[href^="#"]');
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const id = `#${entry.target.id}`;
+      navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  navLinks
+    .map((a) => $(a.getAttribute("href")))
+    .filter(Boolean)
+    .forEach((section) => spy.observe(section));
 
-  /* ---------- Gallery (markup is static in index.html) ---------- */
-  const masonry = document.getElementById("masonry");
-  const items = [...masonry.querySelectorAll("a")];
-  const photos = items.map((a) => a.getAttribute("href"));
-  const TOTAL = photos.length;
+  /* 5. Gallery: show more (markup is static in index.html) -------------- */
+  const masonry = $("#masonry");
+  const photos = $$("a", masonry).map((a) => a.getAttribute("href"));
+  const total = photos.length;
   const STEP = 12;
-  const moreBtn = document.getElementById("show-more");
-  function renderMore() {
-    const hidden = masonry.querySelectorAll("a.is-hidden");
-    [...hidden].slice(0, STEP).forEach((a) => a.classList.remove("is-hidden"));
-    if (!masonry.querySelector("a.is-hidden")) moreBtn.hidden = true;
-  }
+  const moreBtn = $("#show-more");
+  const renderMore = () => {
+    $$("a.is-hidden", masonry).slice(0, STEP).forEach((a) => a.classList.remove("is-hidden"));
+    if (!$("a.is-hidden", masonry)) moreBtn.hidden = true;
+  };
   moreBtn.addEventListener("click", renderMore);
 
-  /* ---------- Lightbox ---------- */
-  const lb = document.getElementById("lightbox");
-  const lbImg = lb.querySelector("img");
-  const lbCount = lb.querySelector(".lb-count");
+  /* 6. Lightbox --------------------------------------------------------- */
+  const lb = $("#lightbox");
+  const lbImg = $("img", lb);
+  const lbCount = $(".lb-count", lb);
+  const lbClose = $(".lb-close", lb);
   let current = 0;
   let lastFocus = null;
+  let touchX = null;
 
-  function show(i) {
-    current = (i + TOTAL) % TOTAL;
+  const showPhoto = (i) => {
+    current = (i + total) % total;
     lbImg.src = photos[current];
     lbImg.alt = `Repair project photo ${current + 1}`;
-    lbCount.textContent = `${current + 1} / ${TOTAL}`;
-  }
-  function open(i) {
+    lbCount.textContent = `${current + 1} / ${total}`;
+  };
+  const openLightbox = (i) => {
     lastFocus = document.activeElement;
-    show(i);
+    showPhoto(i);
     lb.hidden = false;
-    document.body.style.overflow = "hidden";
-    lb.querySelector(".lb-close").focus();
-  }
-  function close() {
+    lockScroll(true);
+    lbClose.focus();
+  };
+  const closeLightbox = () => {
     lb.hidden = true;
-    document.body.style.overflow = "";
+    lockScroll(false);
     if (lastFocus) lastFocus.focus();
-  }
+  };
+
   masonry.addEventListener("click", (e) => {
     const a = e.target.closest("a");
     if (!a) return;
     e.preventDefault();
-    open(Number(a.dataset.index));
+    openLightbox(Number(a.dataset.index));
   });
-  lb.querySelector(".lb-close").addEventListener("click", close);
-  lb.querySelector(".lb-prev").addEventListener("click", () => show(current - 1));
-  lb.querySelector(".lb-next").addEventListener("click", () => show(current + 1));
-  lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+  lbClose.addEventListener("click", closeLightbox);
+  $(".lb-prev", lb).addEventListener("click", () => showPhoto(current - 1));
+  $(".lb-next", lb).addEventListener("click", () => showPhoto(current + 1));
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLightbox(); });
   document.addEventListener("keydown", (e) => {
     if (lb.hidden) return;
-    if (e.key === "Escape") close();
-    if (e.key === "ArrowLeft") show(current - 1);
-    if (e.key === "ArrowRight") show(current + 1);
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") showPhoto(current - 1);
+    if (e.key === "ArrowRight") showPhoto(current + 1);
   });
-  // swipe
-  let x0 = null;
-  lb.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
-    x0 = null;
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) showPhoto(current + (dx < 0 ? 1 : -1));
+    touchX = null;
   });
 
-  /* ---------- Reveal on scroll ---------- */
-  const reveals = document.querySelectorAll(".reveal");
+  /* 7. Reveal on scroll ------------------------------------------------- */
+  const reveals = $$(".reveal");
   if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    reveals.forEach((el) => io.observe(el));
+    const revealIO = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        revealIO.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    reveals.forEach((el) => revealIO.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("in"));
   }
 
-  /* ---------- Quote form → email ---------- */
-  const form = document.getElementById("quote-form");
-  const note = document.getElementById("form-note");
+  /* 8. Quote form → email ----------------------------------------------- */
+  const form = $("#quote-form");
+  const note = $("#form-note");
+  const EMAIL = "gulfcoastboatworksllc@gmail.com";
+  const isBad = (field) =>
+    !field.value.trim() || (field.type === "email" && !/^\S+@\S+\.\S+$/.test(field.value));
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    let ok = true;
-    form.querySelectorAll("[required]").forEach((f) => {
-      const bad = !f.value.trim() || (f.type === "email" && !/^\S+@\S+\.\S+$/.test(f.value));
-      f.classList.toggle("invalid", bad);
-      if (bad) ok = false;
+    const invalid = $$("[required]", form).filter((field) => {
+      const bad = isBad(field);
+      field.classList.toggle("invalid", bad);
+      return bad;
     });
-    if (!ok) { note.textContent = "Please fill in your name, a valid email and a short description."; return; }
+    if (invalid.length) {
+      note.textContent = "Please fill in your name, a valid email and a short description.";
+      invalid[0].focus();
+      return;
+    }
     const d = Object.fromEntries(new FormData(form));
-    const subject = `Quote request – ${d.service}${d.boat ? " – " + d.boat : ""}`;
-    const body =
-      `Name: ${d.name}\nPhone: ${d.phone}\nEmail: ${d.email}\nBoat: ${d.boat}\nService: ${d.service}\n\n${d.message}`;
+    const subject = `Quote request – ${d.service}${d.boat ? ` – ${d.boat}` : ""}`;
+    const body = [
+      `Name: ${d.name}`,
+      `Phone: ${d.phone}`,
+      `Email: ${d.email}`,
+      `Boat: ${d.boat}`,
+      `Service: ${d.service}`,
+      "",
+      d.message,
+    ].join("\n");
     window.location.href =
-      "mailto:gulfcoastboatworksllc@gmail.com?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
+      `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     note.textContent = "Opening your email app… If nothing happens, call us at (727) 871-3373.";
   });
 
-  /* ---------- Re-align deep links (#contact etc.) after fonts/images settle ---------- */
+  /* 9. Deep-link realign (after fonts and images settle) ---------------- */
   window.addEventListener("load", () => {
     if (!location.hash) return;
-    const target = document.querySelector(location.hash);
+    const target = $(location.hash);
     if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
   });
 
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------- Rolling text on buttons ---------- */
-  document.querySelectorAll(".btn").forEach((btn) => {
-    if (btn.querySelector(".roll")) return;
-    if (btn.children.length) return; // only plain-text buttons
-    const t = btn.textContent.trim();
-    btn.innerHTML = "";
-    const r = document.createElement("span");
-    r.className = "roll";
-    r.dataset.text = t;
-    r.textContent = t;
-    btn.appendChild(r);
+  /* 10. Rolling button labels ------------------------------------------- */
+  $$(".btn").forEach((btn) => {
+    if ($(".roll", btn) || btn.children.length) return; // plain-text buttons only
+    const label = btn.textContent.trim();
+    const roll = document.createElement("span");
+    roll.className = "roll";
+    roll.dataset.text = label;
+    roll.textContent = label;
+    btn.replaceChildren(roll);
   });
-  document.querySelectorAll(".roll").forEach((r) => {
+  $$(".roll").forEach((roll) => {
     const inner = document.createElement("span");
     inner.className = "roll-in";
-    inner.dataset.text = r.dataset.text || r.textContent;
-    inner.textContent = r.textContent;
-    r.textContent = "";
-    r.appendChild(inner);
+    inner.dataset.text = roll.dataset.text || roll.textContent;
+    inner.textContent = roll.textContent;
+    roll.replaceChildren(inner);
   });
 
-  /* ---------- Services accordion ---------- */
-  const svcs = [...document.querySelectorAll(".svc")];
-  svcs.forEach((li) => {
-    const head = li.querySelector(".svc-head");
+  /* 11. Services accordion ---------------------------------------------- */
+  const services = $$(".svc");
+  services.forEach((item) => {
+    const head = $(".svc-head", item);
     head.addEventListener("click", () => {
-      const willOpen = !li.classList.contains("open");
-      svcs.forEach((o) => {
-        o.classList.remove("open");
-        o.querySelector(".svc-head").setAttribute("aria-expanded", "false");
+      const willOpen = !item.classList.contains("open");
+      services.forEach((other) => {
+        other.classList.remove("open");
+        $(".svc-head", other).setAttribute("aria-expanded", "false");
       });
-      if (willOpen) {
-        li.classList.add("open");
-        head.setAttribute("aria-expanded", "true");
-      }
+      item.classList.toggle("open", willOpen);
+      head.setAttribute("aria-expanded", String(willOpen));
     });
   });
 
-  /* ---------- Bento tiles: cursor glow ---------- */
-  document.querySelectorAll(".tile").forEach((f) => {
-    f.addEventListener("pointermove", (e) => {
-      const r = f.getBoundingClientRect();
-      f.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      f.style.setProperty("--my", `${e.clientY - r.top}px`);
+  /* 12. Bento tiles: cursor glow ---------------------------------------- */
+  $$(".tile").forEach((tile) => {
+    tile.addEventListener("pointermove", (e) => {
+      const r = tile.getBoundingClientRect();
+      tile.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      tile.style.setProperty("--my", `${e.clientY - r.top}px`);
     });
   });
 
-  /* ---------- Magnetic buttons ---------- */
+  /* 13. Magnetic buttons ------------------------------------------------ */
   if (finePointer && !reduceMotion) {
-    document.querySelectorAll(".btn").forEach((b) => {
-      b.addEventListener("pointermove", (e) => {
-        const r = b.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width / 2) * 0.25;
-        const y = (e.clientY - r.top - r.height / 2) * 0.35;
-        b.style.transform = `translate(${x}px, ${y}px)`;
+    $$(".btn").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty("--tx", `${((e.clientX - r.left - r.width / 2) * 0.25).toFixed(1)}px`);
+        btn.style.setProperty("--ty", `${((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1)}px`);
       });
-      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.removeProperty("--tx");
+        btn.style.removeProperty("--ty");
+      });
     });
   }
 
-  /* ---------- Scroll-lit statements (words light up as you scroll) ---------- */
-  const litBlocks = [...document.querySelectorAll("[data-words]")].map((el) => {
+  /* 14. Scroll-lit statements (words light up as you scroll) ------------ */
+  const splitWords = (el) => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) texts.push(walker.currentNode);
-    texts.forEach((t) => {
+    const textNodes = [];
+    while (walker.nextNode()) {
+      if (walker.currentNode.nodeValue.trim()) textNodes.push(walker.currentNode);
+    }
+    textNodes.forEach((node) => {
       const frag = document.createDocumentFragment();
-      t.nodeValue.split(/(\s+)/).forEach((part) => {
-        if (!part) return;
-        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; }
-        const w = document.createElement("span");
-        w.className = "w";
-        w.textContent = part;
-        frag.appendChild(w);
+      node.nodeValue.split(/(\s+)/).filter(Boolean).forEach((part) => {
+        if (/^\s+$/.test(part)) {
+          frag.append(" ");
+          return;
+        }
+        const word = document.createElement("span");
+        word.className = "w";
+        word.textContent = part;
+        frag.append(word);
       });
-      t.parentNode.replaceChild(frag, t);
+      node.replaceWith(frag);
     });
+    el.classList.add("is-split");
     // words and inline pills light up in reading order
-    return { el, items: [...el.querySelectorAll(".w, .pill")] };
-  });
-  function updateLit() {
+    return { el, items: $$(".w, .pill", el) };
+  };
+  const litBlocks = $$("[data-words]").map(splitWords);
+
+  const updateLit = () => {
     const vh = window.innerHeight;
+    const start = vh * 0.85; // block top at 85% of the viewport → 0
+    const end = vh * 0.45;   // block bottom at 45% → 1
     litBlocks.forEach(({ el, items }) => {
       const r = el.getBoundingClientRect();
-      // 0 when the block's top is at 85% of the viewport, 1 when its bottom reaches 45%
-      const start = vh * 0.85, end = vh * 0.45;
-      const p = reduceMotion ? 1 : Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height)));
+      const p = reduceMotion ? 1 : clamp01((start - r.top) / (start - end + r.height));
       const n = Math.round(p * items.length);
-      items.forEach((it, i) => it.classList.toggle("lit", i < n));
+      items.forEach((item, i) => item.classList.toggle("lit", i < n));
     });
-  }
+  };
 
-  /* ---------- Parallax collage (About) ---------- */
-  const para = [...document.querySelectorAll("[data-speed]")];
-  function updateParallax() {
+  /* 15. Parallax collage (About) ---------------------------------------- */
+  const parallax = $$("[data-speed]");
+  const updateParallax = () => {
     if (reduceMotion) return;
     const vh = window.innerHeight;
-    para.forEach((el) => {
+    parallax.forEach((el) => {
       const r = el.getBoundingClientRect();
       const offset = (r.top + r.height / 2 - vh / 2) * parseFloat(el.dataset.speed);
       el.style.setProperty("--py", `${offset.toFixed(1)}px`);
     });
-  }
+  };
 
-  /* ---------- Quality section: image expands to full screen on scroll ---------- */
-  const detail = document.querySelector(".detail");
-  const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  function updateDetail() {
-    if (!detail) return;
+  /* 16. Quality: scroll-expanding image --------------------------------- */
+  // CSS defaults are the final (expanded) state, so the section reads fine
+  // without JS; here we only drive the progress while it is pinned.
+  const detail = $(".detail");
+  const updateDetail = () => {
+    if (!detail || reduceMotion) return;
     const r = detail.getBoundingClientRect();
-    const total = r.height - window.innerHeight;
-    const p = reduceMotion ? 1 : clamp01(-r.top / (total || 1));
-    const e = 1 - Math.pow(1 - clamp01(p / 0.5), 3); // expansion, eased
-    const small = window.innerWidth < 900;
-    const baseX = small ? 6 : 22, baseY = small ? 18 : 14;
-    const st = detail.style;
-    st.setProperty("--ins-x", `${((1 - e) * baseX).toFixed(2)}%`);
-    st.setProperty("--ins-y", `${((1 - e) * baseY).toFixed(2)}%`);
-    st.setProperty("--rad", `${((1 - e) * 28).toFixed(1)}px`);
-    st.setProperty("--sc", (1.25 - 0.25 * e).toFixed(3));
-    st.setProperty("--shade", e.toFixed(3));
-    st.setProperty("--co", clamp01((p - 0.32) / 0.25).toFixed(3));
-    st.setProperty("--p", clamp01((p - 0.35) / 0.6).toFixed(3));
-  }
+    const travel = r.height - window.innerHeight;
+    const p = clamp01(-r.top / (travel || 1));
+    const e = easeOut(clamp01(p / 0.5)); // expansion, eased
+    const [baseX, baseY] = tablet.matches ? [6, 18] : [22, 14];
+    const set = (name, value) => detail.style.setProperty(name, value);
+    set("--ins-x", `${((1 - e) * baseX).toFixed(2)}%`);
+    set("--ins-y", `${((1 - e) * baseY).toFixed(2)}%`);
+    set("--rad", `${((1 - e) * 2.8).toFixed(2)}rem`);
+    set("--sc", (1.25 - 0.25 * e).toFixed(3));
+    set("--shade", e.toFixed(3));
+    set("--co", clamp01((p - 0.32) / 0.25).toFixed(3));
+    set("--p", clamp01((p - 0.35) / 0.6).toFixed(3));
+  };
 
-  let scrollTick = false;
+  /* 17. Scroll loop (one rAF per frame) --------------------------------- */
+  let ticking = false;
   const onScrollFx = () => {
-    if (scrollTick) return;
-    scrollTick = true;
-    requestAnimationFrame(() => { updateLit(); updateParallax(); updateDetail(); scrollTick = false; });
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      updateLit();
+      updateParallax();
+      updateDetail();
+      ticking = false;
+    });
   };
   window.addEventListener("scroll", onScrollFx, { passive: true });
   window.addEventListener("resize", onScrollFx);
   onScrollFx();
 
-  /* ---------- Count-up numbers ---------- */
-  const counters = document.querySelectorAll("[data-count]");
+  /* 18. Count-up numbers ------------------------------------------------ */
+  const countUp = (el) => {
+    const to = Number(el.dataset.count);
+    if (reduceMotion) {
+      el.textContent = String(to);
+      return;
+    }
+    const t0 = performance.now();
+    const duration = 1400;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / duration);
+      el.textContent = String(Math.round(to * easeOut(k)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  };
   const countIO = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      countIO.unobserve(e.target);
-      const el = e.target, to = Number(el.dataset.count);
-      if (reduceMotion) { el.textContent = to; return; }
-      const t0 = performance.now(), dur = 1400;
-      const step = (t) => {
-        const k = Math.min(1, (t - t0) / dur);
-        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(step);
-      };
-      el.textContent = "0";
-      requestAnimationFrame(step);
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      countIO.unobserve(entry.target);
+      countUp(entry.target);
     });
   }, { threshold: 0.6 });
-  counters.forEach((c) => countIO.observe(c));
+  $$("[data-count]").forEach((el) => countIO.observe(el));
 
-  /* ---------- Year ---------- */
-  document.getElementById("year").textContent = new Date().getFullYear();
+  /* 19. Footer year ----------------------------------------------------- */
+  $("#year").textContent = String(new Date().getFullYear());
 })();
