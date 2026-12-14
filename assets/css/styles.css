@@ -6,7 +6,7 @@
     3. Atoms (layout shell, eyebrow, buttons, rolling label, reveal)
     4. Header & menu
     5. Hero
-    6. Intro (scroll-lit statement, stats)
+    6. Intro (text + highlights)
     7. About (parallax collage, values, brand ticker)
     8. Services (marquee, accordion list)
     9. Quality (full-bleed photo, entrance on view)
@@ -56,7 +56,7 @@
 
   --maxw:     120rem;
   --gutter:   2.4rem;
-  --header-h: 8.4rem;
+  --header-h: 10.4rem;
 }
 
 
@@ -198,16 +198,15 @@ body.gc-lock { overflow: hidden; }
   box-shadow: 0 .1rem 0 rgba(255, 255, 255, .06);
   opacity: 0; transition: opacity .35s;
 }
-.site-header.scrolled { --header-h: 6.8rem; }
+.site-header.scrolled { --header-h: 8.4rem; }
 .site-header.scrolled::before { opacity: 1; }
-.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; }
+.header-inner { width: min(160rem, 100% - var(--gutter) * 2); display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; }
 
-.brand { display: flex; align-items: center; gap: 1.2rem; color: var(--white); text-decoration: none; }
-.brand img { width: 6.4rem; height: auto; transition: width .35s, transform .6s var(--ease); }
-.site-header.scrolled .brand img { width: 5.2rem; }
-.brand:hover img { transform: rotate(-6deg) scale(1.06); }
+.brand { display: flex; align-items: center; gap: 1.6rem; color: var(--white); text-decoration: none; }
+.brand img { width: 10.4rem; height: auto; transition: width .35s var(--ease); }
+.site-header.scrolled .brand img { width: 8.4rem; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text strong { font-family: var(--font-head); font-size: 1.7rem; font-weight: 600; letter-spacing: .01em; color: var(--white); }
+.brand-text strong { font-family: var(--font-head); font-size: 1.9rem; font-weight: 600; letter-spacing: .01em; color: var(--white); }
 .brand-text small { font-size: 1.15rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 
 .main-nav { display: flex; align-items: center; gap: 3.2rem; }
@@ -268,38 +267,18 @@ body.gc-lock { overflow: hidden; }
 
 
 
-/* ══════════ 6. INTRO ══════════ */
-.intro .eyebrow { margin-bottom: 2.6rem; }
-.statement {
-  max-width: 115rem; margin: 0;
-  font-size: clamp(3.2rem, 4.7vw, 6.9rem); font-weight: 600; line-height: 1.12; letter-spacing: -.038em;
+/* ══════════ 6. INTRO ══════════
+   Text and buttons on the left, the four highlights on the right. */
+.intro-grid {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end;
+  gap: clamp(4.8rem, 8vw, 12rem);
 }
-/* JS splits [data-words] into .w spans; they light up as the block scrolls */
-.statement .w, .about-quote .w { transition: color .5s var(--ease); }
-.statement .w { color: #c9c9cf; }
-.statement .w.lit { color: var(--ink); }
+.intro .eyebrow { margin-bottom: 2.2rem; }
+.intro-title { max-width: 16ch; margin: 0 0 2.4rem; font-size: clamp(3.4rem, 4vw, 5.6rem); font-weight: 600; line-height: 1.08; letter-spacing: -.035em; }
+.intro-lead { max-width: 56rem; margin: 0 0 3.2rem; font-size: 1.8rem; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 1.2rem; }
 
-.pill {
-  position: relative; top: -.06em;
-  display: inline-block; vertical-align: middle;
-  width: 1.9em; height: .92em; margin: 0 .1em; overflow: hidden;
-  border-radius: var(--r-sm); background: var(--line);
-  transition: width .7s var(--ease), transform .7s var(--ease);
-}
-.is-split .pill { transform: scale(.9); }
-.is-split .pill.lit { transform: none; }
-.pill:hover, .is-split .pill:hover { width: 3.1em; transform: none; }
-.pill img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
-.pill:hover img { transform: scale(1.15); }
-
-.intro-bottom {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 4rem;
-  margin-top: clamp(4rem, 6vw, 7.2rem);
-}
-.intro-lead { max-width: 62rem; margin: 0; font-size: 1.8rem; }
-.intro-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1.2rem; }
-
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.4rem; margin-top: clamp(6.4rem, 8vw, 10.4rem); }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4.4rem 3.2rem; }
 .stats li { position: relative; padding-top: 2.2rem; border-top: .1rem solid var(--line); cursor: default; }
 .stats li::before {
   content: ""; position: absolute; left: 0; right: 0; top: -.1rem; height: .2rem;
@@ -312,7 +291,7 @@ body.gc-lock { overflow: hidden; }
 .stats li:nth-child(4)::before { transition-delay: .65s; }
 .stat-num {
   display: block; margin-bottom: 1rem;
-  font-family: var(--font-head); font-size: clamp(3.8rem, 4.6vw, 6.1rem); font-weight: 600; line-height: 1; letter-spacing: -.045em;
+  font-family: var(--font-head); font-size: clamp(3.6rem, 3.8vw, 5.4rem); font-weight: 600; line-height: 1; letter-spacing: -.045em;
   color: var(--ink);
   transition: transform .6s var(--ease);
 }
@@ -745,7 +724,7 @@ body.gc-lock { overflow: hidden; }
    The theme's 1023px breakpoint forces img { height: auto !important },
    which undoes every cropped frame; its 767px one spaces every list item
    20px apart. See README. */
-.field-html-code :is(.pill, .about-media figure, .svc-thumb, .detail-media, .slide) img,
+.field-html-code :is(.about-media figure, .svc-thumb, .detail-media, .slide) img,
 .field-html-code .tile-bg { height: 100% !important; }
 :is(#gc-nav, #gc-main, #gc-footer) :is(ul, ol) li { margin-bottom: 0; }
 
@@ -791,9 +770,8 @@ body.gc-lock { overflow: hidden; }
 
 /* ── small tablet (≤820): intro, services and quality stack ── */
 @media (max-width: 820px) {
-  .intro-bottom { grid-template-columns: minmax(0, 1fr); }
-  .intro-actions { justify-content: flex-start; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3.6rem; }
+  .intro-grid { grid-template-columns: minmax(0, 1fr); }
+  .stats { row-gap: 3.6rem; }
 
   .svc-intro { flex-direction: column; align-items: flex-start; gap: 1.6rem; }
   .svc-head { grid-template-columns: 2.8rem minmax(0, 1fr) 4.6rem; gap: 1.4rem; padding-inline: 1.4rem; }
@@ -814,6 +792,10 @@ body.gc-lock { overflow: hidden; }
 @media (max-width: 560px) {
   .field-html-code { font-size: 1.6rem; }
   .brand-text small { display: none; }
+  .site-header { --header-h: 8.4rem; }
+  .site-header.scrolled { --header-h: 7.2rem; }
+  .brand img { width: 7.6rem; }
+  .site-header.scrolled .brand img { width: 6.4rem; }
 
   /* full-width buttons; long labels wrap instead of forcing the layout wider */
   .hero-actions, .intro-actions { width: 100%; }

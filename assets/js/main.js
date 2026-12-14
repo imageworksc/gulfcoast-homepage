@@ -301,8 +301,7 @@
       node.replaceWith(frag);
     });
     el.classList.add("is-split");
-    // words and inline pills light up in reading order
-    return { el, items: $$(".w, .pill", el) };
+    return { el, items: $$(".w", el) };
   };
   const litBlocks = $$("[data-words]").map(splitWords);
 
