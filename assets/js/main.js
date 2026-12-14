@@ -265,19 +265,43 @@
   });
 
   /* 11. Services accordion ---------------------------------------------- */
+  // One open at a time. Links to #service-… (the footer) open that service.
   const services = $$(".svc");
+  const setService = (item, open) => {
+    item.classList.toggle("open", open);
+    $(".svc-head", item).setAttribute("aria-expanded", String(open));
+  };
+  const openOnly = (item) => services.forEach((other) => setService(other, other === item));
+
   services.forEach((item) => {
-    const head = $(".svc-head", item);
-    head.addEventListener("click", () => {
-      const willOpen = !item.classList.contains("open");
-      services.forEach((other) => {
-        other.classList.remove("open");
-        $(".svc-head", other).setAttribute("aria-expanded", "false");
-      });
-      item.classList.toggle("open", willOpen);
-      head.setAttribute("aria-expanded", String(willOpen));
+    $(".svc-head", item).addEventListener("click", () => {
+      if (item.classList.contains("open")) setService(item, false);
+      else openOnly(item);
     });
   });
+
+  const serviceFromHash = (hash) => services.find((item) => `#${item.id}` === hash);
+  const goToService = (item) => {
+    openOnly(item);
+    const behavior = reduceMotion ? "auto" : "smooth";
+    item.scrollIntoView({ behavior, block: "start" });
+    // a panel collapsing above shifts the target while scrolling: re-align once it settles
+    window.setTimeout(() => item.scrollIntoView({ behavior, block: "start" }), 800);
+  };
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="#service-"]');
+    const item = link && serviceFromHash(link.getAttribute("href"));
+    if (!item) return;
+    e.preventDefault();
+    history.pushState(null, "", `#${item.id}`);
+    goToService(item);
+  });
+  const openFromHash = () => {
+    const item = serviceFromHash(location.hash);
+    if (item) openOnly(item);
+  };
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
 
   /* 12. Scroll-lit statements (words light up as you scroll) ------------ */
   const splitWords = (el) => {
