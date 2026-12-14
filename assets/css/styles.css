@@ -709,16 +709,42 @@ body.gc-lock { overflow: hidden; }
 
 
 /* ══════════ 14. FOOTER & CALL BUTTON ══════════ */
-.site-footer { padding: 4.8rem 0; border-top: .1rem solid rgba(255, 255, 255, .06); background: var(--black); color: rgba(255, 255, 255, .55); }
-.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2.4rem; }
-.site-footer nav { display: flex; gap: 2.4rem; }
-.site-footer nav a {
-  font-family: var(--font-head); font-size: 1.5rem; text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 .1rem no-repeat;
-  transition: background-size .45s var(--ease), color .3s;
+.site-footer { padding: clamp(6.4rem, 8vw, 10.4rem) 0 3.2rem; border-top: .1rem solid rgba(255, 255, 255, .06); background: var(--black); color: rgba(255, 255, 255, .6); }
+.site-footer a:not(.btn) { color: inherit; text-decoration: none; transition: color .3s; }
+.site-footer a:not(.btn):hover { color: var(--white); }
+
+.footer-cta {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 3.2rem;
+  padding-bottom: clamp(4.8rem, 6vw, 7.2rem); border-bottom: .1rem solid rgba(255, 255, 255, .1);
 }
-.site-footer nav a:hover { color: var(--white); background-size: 100% .1rem; }
-.copy { margin: 0; font-size: 1.35rem; }
+.footer-cta h2 { margin: 0; font-size: clamp(3.6rem, 4.6vw, 6.4rem); font-weight: 700; letter-spacing: -.04em; color: var(--white); }
+.footer-cta-actions { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+
+.footer-grid {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
+  gap: 4rem; padding: clamp(4.8rem, 6vw, 7.2rem) 0;
+}
+.footer-about .brand img { width: 8.4rem; }
+.footer-about p { max-width: 34rem; margin: 2rem 0 0; font-size: 1.5rem; }
+.footer-col h3 {
+  margin: 0 0 1.8rem;
+  font-family: var(--font-head); font-size: 1.25rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  color: rgba(255, 255, 255, .4);
+}
+.footer-col ul { display: grid; gap: 1rem; }
+.footer-col a { font-size: 1.5rem; }
+.footer-col address { display: grid; gap: 1rem; font-style: normal; font-size: 1.5rem; overflow-wrap: anywhere; }
+.footer-hours { display: grid; grid-template-columns: auto 1fr; gap: .6rem 1.6rem; margin: 2rem 0 0; font-size: 1.4rem; }
+.footer-hours dt { color: var(--white); }
+.footer-hours dd { margin: 0; }
+
+.footer-bottom {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.6rem;
+  padding-top: 2.8rem; border-top: .1rem solid rgba(255, 255, 255, .1);
+  font-size: 1.35rem;
+}
+.copy { margin: 0; }
+.to-top { font-family: var(--font-head); }
 
 .fab-call {
   position: fixed; right: 1.8rem; bottom: 1.8rem; z-index: 40;
@@ -780,7 +806,9 @@ body.gc-lock { overflow: hidden; }
 
   .fab-call { display: grid; }
   /* touch targets ≥ 44px */
-  .site-footer nav a { display: inline-flex; align-items: center; min-height: 4.4rem; }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-col :is(li, address) a, .to-top { display: inline-flex; align-items: center; min-height: 4.4rem; }
+  .footer-col ul, .footer-col address { gap: 0; }
 }
 
 /* ── small tablet (≤820): intro, services and quality stack ── */
@@ -809,6 +837,7 @@ body.gc-lock { overflow: hidden; }
   .site-header { --header-h: 8.4rem; }
   .site-header.scrolled { --header-h: 7.2rem; }
   .brand img { width: 7.6rem; }
+  .brand-text strong { font-size: 1.6rem; white-space: nowrap; }
   .site-header.scrolled .brand img { width: 6.4rem; }
 
   /* full-width buttons; long labels wrap instead of forcing the layout wider */
@@ -831,7 +860,8 @@ body.gc-lock { overflow: hidden; }
 
   .lightbox { padding: 6rem 1.2rem; }
   .lb-prev, .lb-next { top: auto; bottom: 1rem; translate: none; }
-  .footer-inner { flex-direction: column; text-align: center; }
+  .footer-grid { grid-template-columns: minmax(0, 1fr); }
+  .footer-cta-actions { width: 100%; }
 }
 
 /* ── short or narrow screens: the quality stage keeps everything in view ── */
