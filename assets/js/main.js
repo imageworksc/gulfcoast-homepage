@@ -11,7 +11,7 @@
     2. Header (solid on scroll)
     3. Mobile menu
     4. Active nav link
-    5. Gallery: show more
+    5. Gallery carousel
     6. Lightbox
     7. Reveal on scroll
     8. Quote form → email
@@ -72,17 +72,69 @@
     .filter(Boolean)
     .forEach((section) => spy.observe(section));
 
-  /* 5. Gallery: show more (markup is static in index.html) -------------- */
-  const masonry = $("#masonry");
-  const photos = $$("a", masonry).map((a) => a.getAttribute("href"));
+  /* 5. Gallery carousel ------------------------------------------------ */
+  // Native scroll-snap does the swiping; this adds mouse drag, the arrows,
+  // the "n / total" counter and the progress bar (--cp).
+  const carousel = $("#carousel");
+  const slides = $$(".slide", carousel);
+  const photos = slides.map((a) => a.getAttribute("href"));
   const total = photos.length;
-  const STEP = 12;
-  const moreBtn = $("#show-more");
-  const renderMore = () => {
-    $$("a.is-hidden", masonry).slice(0, STEP).forEach((a) => a.classList.remove("is-hidden"));
-    if (!$("a.is-hidden", masonry)) moreBtn.hidden = true;
+  const prevBtn = $("#carousel-prev");
+  const nextBtn = $("#carousel-next");
+  const counter = $("#carousel-now");
+  const progress = $(".carousel-progress");
+
+  const updateCarousel = () => {
+    const max = carousel.scrollWidth - carousel.clientWidth;
+    const x = carousel.scrollLeft;
+    const edge = slides[0].offsetLeft;
+    const first = slides.findIndex((s) => s.offsetLeft + s.offsetWidth / 2 > x + edge);
+    const atEnd = x >= max - 2;
+    counter.textContent = String(atEnd ? total : Math.max(1, first + 1));
+    progress.style.setProperty("--cp", (max > 0 ? Math.max(0.04, x / max) : 1).toFixed(3));
+    prevBtn.disabled = x <= 2;
+    nextBtn.disabled = atEnd;
   };
-  moreBtn.addEventListener("click", renderMore);
+  const page = (dir) => {
+    carousel.scrollBy({ left: dir * carousel.clientWidth * 0.75, behavior: reduceMotion ? "auto" : "smooth" });
+  };
+  prevBtn.addEventListener("click", () => page(-1));
+  nextBtn.addEventListener("click", () => page(1));
+  carousel.addEventListener("scroll", () => requestAnimationFrame(updateCarousel), { passive: true });
+  window.addEventListener("resize", updateCarousel);
+  carousel.addEventListener("keydown", (e) => {
+    if (e.target !== carousel) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); page(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); page(-1); }
+  });
+
+  // mouse drag (touch and pens keep native scrolling)
+  let drag = null;
+  let dragged = false;
+  carousel.addEventListener("pointerdown", (e) => {
+    dragged = false;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    drag = { x: e.clientX, left: carousel.scrollLeft };
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!dragged && Math.abs(dx) > 6) {
+      dragged = true;
+      carousel.classList.add("is-dragging");
+    }
+    if (dragged) carousel.scrollLeft = drag.left - dx;
+  });
+  window.addEventListener("pointerup", () => {
+    if (!drag) return;
+    drag = null;
+    if (!dragged) return;
+    // let snap pick the nearest slide from where the drag stopped
+    const left = carousel.scrollLeft;
+    carousel.classList.remove("is-dragging");
+    carousel.scrollLeft = left;
+  });
+  updateCarousel();
 
   /* 6. Lightbox --------------------------------------------------------- */
   const lb = $("#lightbox");
@@ -112,10 +164,11 @@
     if (lastFocus) lastFocus.focus();
   };
 
-  masonry.addEventListener("click", (e) => {
-    const a = e.target.closest("a");
+  carousel.addEventListener("click", (e) => {
+    const a = e.target.closest(".slide");
     if (!a) return;
     e.preventDefault();
+    if (dragged) return; // a drag is not a click
     openLightbox(Number(a.dataset.index));
   });
   lbClose.addEventListener("click", closeLightbox);

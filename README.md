@@ -33,7 +33,7 @@ the other Drupal-hosted sites:
   `font-size: max(62.5%, min(0.520875vw, 0.9375vh))`.
 - **No inline code.** No `style=""` attributes or inline handlers. JS only toggles classes
   (`open`, `scrolled`, `lit`, `in`, `gc-lock`, …) and sets custom properties
-  (`--py` for the About parallax).
+  (`--py` for the About parallax, `--cp` for the gallery progress bar).
 
 ## Responsive
 
