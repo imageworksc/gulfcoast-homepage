@@ -365,6 +365,11 @@ body.gc-lock { overflow: hidden; }
 }
 .about-quote .w { color: rgba(255, 255, 255, .18); }
 .about-quote .w.lit { color: var(--white); }
+/* desktop: exactly two lines */
+@media (min-width: 821px) {
+  .about-quote { max-width: none; font-size: clamp(3.2rem, 3.4vw, 5.2rem); }
+  .about-quote .q-line { display: block; white-space: nowrap; }
+}
 
 
 /* ══════════ 8. SERVICES ══════════ */
