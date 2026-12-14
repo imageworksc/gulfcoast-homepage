@@ -138,7 +138,7 @@ body.gc-lock { overflow: hidden; }
 
 .dark { background: var(--black); color: rgba(255, 255, 255, .72); }
 .dark :is(h2, h3, strong) { color: var(--white); }
-.dark :is(.eyebrow, .muted) { color: rgba(255, 255, 255, .5); }
+.dark .muted { color: rgba(255, 255, 255, .5); }
 
 .eyebrow {
   margin-bottom: 1.6rem;
@@ -278,7 +278,6 @@ body.gc-lock { overflow: hidden; }
   display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end;
   gap: clamp(4.8rem, 8vw, 12rem);
 }
-.intro .eyebrow { margin-bottom: 2.2rem; }
 .intro-title { max-width: 16ch; margin: 0 0 2.4rem; font-size: clamp(3.4rem, 4vw, 5.6rem); font-weight: 600; line-height: 1.08; letter-spacing: -.035em; }
 .intro-lead { max-width: 56rem; margin: 0 0 3.2rem; font-size: 1.8rem; }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 1.2rem; }
@@ -472,7 +471,6 @@ body.gc-lock { overflow: hidden; }
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 4.8rem;
   padding-bottom: clamp(4rem, 7vh, 8rem);
 }
-.detail .eyebrow { color: rgba(255, 255, 255, .7); }
 .detail h2 { margin: 0; font-size: clamp(4.2rem, 5vw, 7.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; color: var(--white); }
 .detail-side p { margin-bottom: 1.8rem; font-size: 1.7rem; }
 .detail-points { margin-bottom: 2.4rem; }
