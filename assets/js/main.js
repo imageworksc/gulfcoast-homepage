@@ -251,11 +251,32 @@
     });
   }
 
+  /* ---------- Quality section: image expands to full screen on scroll ---------- */
+  const detail = document.querySelector(".detail");
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  function updateDetail() {
+    if (!detail) return;
+    const r = detail.getBoundingClientRect();
+    const total = r.height - window.innerHeight;
+    const p = reduceMotion ? 1 : clamp01(-r.top / (total || 1));
+    const e = 1 - Math.pow(1 - clamp01(p / 0.5), 3); // expansion, eased
+    const small = window.innerWidth < 900;
+    const baseX = small ? 6 : 22, baseY = small ? 18 : 14;
+    const st = detail.style;
+    st.setProperty("--ins-x", `${((1 - e) * baseX).toFixed(2)}%`);
+    st.setProperty("--ins-y", `${((1 - e) * baseY).toFixed(2)}%`);
+    st.setProperty("--rad", `${((1 - e) * 28).toFixed(1)}px`);
+    st.setProperty("--sc", (1.25 - 0.25 * e).toFixed(3));
+    st.setProperty("--shade", e.toFixed(3));
+    st.setProperty("--co", clamp01((p - 0.32) / 0.25).toFixed(3));
+    st.setProperty("--p", clamp01((p - 0.35) / 0.6).toFixed(3));
+  }
+
   let scrollTick = false;
   const onScrollFx = () => {
     if (scrollTick) return;
     scrollTick = true;
-    requestAnimationFrame(() => { updateLit(); updateParallax(); scrollTick = false; });
+    requestAnimationFrame(() => { updateLit(); updateParallax(); updateDetail(); scrollTick = false; });
   };
   window.addEventListener("scroll", onScrollFx, { passive: true });
   window.addEventListener("resize", onScrollFx);

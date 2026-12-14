@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/img/hero.jpg" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=c53de1a1" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4b673e44" />
 
   <script type="application/ld+json">
   {
@@ -312,18 +312,38 @@
       </div>
     </section>
 
-    <!-- ============ QUALITY BANNER ============ -->
-    <section class="banner">
-      <div class="banner-bg" style="background-image:url('assets/img/quality.jpg')" aria-hidden="true"></div>
-      <div class="hero-overlay"></div>
-      <div class="container narrow center banner-content">
-        <h2 class="reveal">Unmatched Quality &amp; Attention to Detail</h2>
-        <p class="reveal">
-          We treat every boat like a showpiece. Our commitment to <strong>flawless workmanship</strong>,
-          <strong>high-end materials</strong> and <strong>precision repair techniques</strong> ensures your vessel leaves
-          our care looking better than ever, and built to last.
-        </p>
-        <a class="btn btn-light reveal" href="#contact">Contact Us</a>
+    <!-- ============ QUALITY (scroll-expanding image) ============ -->
+    <section class="detail" id="quality">
+      <div class="detail-sticky">
+        <div class="detail-media">
+          <img src="assets/img/detail.jpg" alt="Glossy white center console hull after repair and polish at Gulfcoast Boatworks" loading="lazy" width="2048" height="1536" />
+          <div class="detail-shade" aria-hidden="true"></div>
+        </div>
+
+        <div class="container detail-content">
+          <div class="detail-head">
+            <p class="eyebrow">Every boat is a showpiece</p>
+            <h2>Unmatched Quality <span class="outline">&amp; Attention</span> to Detail</h2>
+          </div>
+          <div class="detail-side">
+            <p>
+              We treat every boat like a showpiece, so your vessel leaves our care looking better than ever, and
+              built to last. You get back on the water with total confidence.
+            </p>
+            <ul class="detail-points">
+              <li><span class="check" aria-hidden="true"></span>Flawless workmanship</li>
+              <li><span class="check" aria-hidden="true"></span>High-end materials</li>
+              <li><span class="check" aria-hidden="true"></span>Precision repair techniques</li>
+            </ul>
+            <a class="btn btn-light" href="#contact">Contact Us</a>
+          </div>
+        </div>
+
+        <div class="container detail-progress" aria-hidden="true">
+          <span>Initial inspection</span>
+          <div class="dp-track"><div class="dp-fill"></div></div>
+          <span>Final polish</span>
+        </div>
       </div>
     </section>
 
@@ -571,6 +591,6 @@
     <p class="lb-count"></p>
   </div>
 
-  <script src="assets/js/main.js?v=c53de1a1" defer></script>
+  <script src="assets/js/main.js?v=4b673e44" defer></script>
 </body>
 </html>
