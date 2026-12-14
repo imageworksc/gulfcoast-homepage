@@ -8,7 +8,7 @@ Static site (HTML, CSS and vanilla JS, no build step), published with GitHub Pag
 ```
 index.html               markup only (no inline styles or scripts, except JSON-LD)
 assets/css/styles.css    numbered sections 1–18 (tokens → responsive → motion)
-assets/js/main.js        numbered sections 1–19, one IIFE, const/let only
+assets/js/main.js        numbered sections 1–17, one IIFE, const/let only
 assets/img/              hero, logo, detail, gallery photos (optimized)
 ```
 
@@ -33,7 +33,7 @@ the other Drupal-hosted sites:
   `font-size: max(62.5%, min(0.520875vw, 0.9375vh))`.
 - **No inline code.** No `style=""` attributes or inline handlers. JS only toggles classes
   (`open`, `scrolled`, `lit`, `in`, `gc-lock`, …) and sets custom properties
-  (`--tx/--ty`, `--mx/--my`, `--py`).
+  (`--py` for the About parallax).
 
 ## Responsive
 
@@ -44,7 +44,7 @@ the other Drupal-hosted sites:
 | ≤ 1024px | hamburger menu, single-column layouts, floating call button, 44px touch targets |
 | ≤ 820px  | tablet: stacked sections, smaller type |
 | ≤ 560px  | phone: full-width buttons (min-height 5.6rem), wrapping labels |
-| `hover: none` | no magnetic buttons or rolling labels |
+| `hover: none` | no rolling labels |
 | `prefers-reduced-motion` | animations off |
 
 Tested at 390, 768, 1440, 1920, 2560 and 3840 px wide.

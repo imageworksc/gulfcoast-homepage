@@ -18,14 +18,12 @@
     9. Deep-link realign
    10. Rolling button labels
    11. Services accordion
-   12. Bento tiles: cursor glow
-   13. Magnetic buttons
-   14. Scroll-lit statements
-   15. Parallax collage (About)
-   16. Quality: entrance on view
-   17. Scroll loop
-   18. Count-up numbers
-   19. Footer year
+   12. Scroll-lit statements
+   13. Parallax collage (About)
+   14. Quality: entrance on view
+   15. Scroll loop
+   16. Count-up numbers
+   17. Footer year
    ========================================================================== */
 (() => {
   "use strict";
@@ -36,7 +34,6 @@
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const easeOut = (k) => 1 - Math.pow(1 - k, 3);
 
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const lockScroll = (on) => document.body.classList.toggle("gc-lock", on);
@@ -229,31 +226,7 @@
     });
   });
 
-  /* 12. Bento tiles: cursor glow ---------------------------------------- */
-  $$(".tile").forEach((tile) => {
-    tile.addEventListener("pointermove", (e) => {
-      const r = tile.getBoundingClientRect();
-      tile.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      tile.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  });
-
-  /* 13. Magnetic buttons ------------------------------------------------ */
-  if (finePointer && !reduceMotion) {
-    $$(".btn").forEach((btn) => {
-      btn.addEventListener("pointermove", (e) => {
-        const r = btn.getBoundingClientRect();
-        btn.style.setProperty("--tx", `${((e.clientX - r.left - r.width / 2) * 0.25).toFixed(1)}px`);
-        btn.style.setProperty("--ty", `${((e.clientY - r.top - r.height / 2) * 0.35).toFixed(1)}px`);
-      });
-      btn.addEventListener("pointerleave", () => {
-        btn.style.removeProperty("--tx");
-        btn.style.removeProperty("--ty");
-      });
-    });
-  }
-
-  /* 14. Scroll-lit statements (words light up as you scroll) ------------ */
+  /* 12. Scroll-lit statements (words light up as you scroll) ------------ */
   const splitWords = (el) => {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const textNodes = [];
@@ -292,7 +265,7 @@
     });
   };
 
-  /* 15. Parallax collage (About) ---------------------------------------- */
+  /* 13. Parallax collage (About) ---------------------------------------- */
   const parallax = $$("[data-speed]");
   const updateParallax = () => {
     if (reduceMotion) return;
@@ -304,7 +277,7 @@
     });
   };
 
-  /* 16. Quality: full photo, content enters in one go ------------------ */
+  /* 14. Quality: full photo, content enters in one go ------------------ */
   const detail = $(".detail");
   if (detail && !reduceMotion) {
     detail.classList.add("is-armed");
@@ -316,7 +289,7 @@
     detailIO.observe(detail);
   }
 
-  /* 17. Scroll loop (one rAF per frame) --------------------------------- */
+  /* 15. Scroll loop (one rAF per frame) --------------------------------- */
   let ticking = false;
   const onScrollFx = () => {
     if (ticking) return;
@@ -331,7 +304,7 @@
   window.addEventListener("resize", onScrollFx);
   onScrollFx();
 
-  /* 18. Count-up numbers ------------------------------------------------ */
+  /* 16. Count-up numbers ------------------------------------------------ */
   const countUp = (el) => {
     const to = Number(el.dataset.count);
     if (reduceMotion) {
@@ -357,6 +330,6 @@
   }, { threshold: 0.6 });
   $$("[data-count]").forEach((el) => countIO.observe(el));
 
-  /* 19. Footer year ----------------------------------------------------- */
+  /* 17. Footer year ----------------------------------------------------- */
   $("#year").textContent = String(new Date().getFullYear());
 })();
