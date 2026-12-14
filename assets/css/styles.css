@@ -508,7 +508,7 @@ body.gc-lock { overflow: hidden; }
 
 .detail-content {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 4.8rem;
-  padding-bottom: 3.6rem;
+  padding-bottom: clamp(4rem, 7vh, 8rem);
 }
 .detail .eyebrow { color: rgba(255, 255, 255, .7); }
 .detail h2 { margin: 0; font-size: clamp(4.2rem, 5vw, 7.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; color: var(--white); }
@@ -529,22 +529,11 @@ body.gc-lock { overflow: hidden; }
 .detail-points li:hover .check { background: var(--sand); }
 .detail-points li:hover .check::after { border-color: var(--ink); }
 
-.detail-progress {
-  display: flex; align-items: center; gap: 1.8rem; padding-bottom: 3rem;
-  font-family: var(--font-head); font-size: 1.15rem; letter-spacing: .18em; text-transform: uppercase;
-  color: rgba(255, 255, 255, .6);
-}
-.dp-track { flex: 1; height: .2rem; overflow: hidden; border-radius: .2rem; background: rgba(255, 255, 255, .18); }
-.dp-fill { height: 100%; background: var(--sand); transform-origin: left; transition: transform 1.6s var(--ease) .5s; }
-
 /* entrance: one stagger for the whole block */
-.detail :is(.detail-head, .detail-side, .detail-progress) { transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.detail :is(.detail-head, .detail-side) { transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .detail .detail-side { transition-delay: .12s; }
-.detail .detail-progress { transition-delay: .24s; }
-.detail.is-armed:not(.in) :is(.detail-head, .detail-side, .detail-progress) { opacity: 0; transform: translateY(3.2rem); }
+.detail.is-armed:not(.in) :is(.detail-head, .detail-side) { opacity: 0; transform: translateY(3.2rem); }
 .detail.is-armed:not(.in) .detail-media img { transform: scale(1.08); }
-.detail.is-armed:not(.in) .dp-fill { transform: scaleX(0); }
-
 
 /* ══════════ 10. WHY WORK WITH US ══════════ */
 .why-head { margin-bottom: clamp(4.4rem, 6vw, 7.2rem); text-align: center; }
@@ -853,8 +842,7 @@ body.gc-lock { overflow: hidden; }
   .svc-icon { width: 4.6rem; height: 4.6rem; }
   .svc-panel-body { grid-template-columns: minmax(0, 1fr); padding: .4rem 2rem 3rem; }
 
-  .detail-content { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 2.4rem; }
-  .detail-progress { padding-bottom: 2.2rem; }
+  .detail-content { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 4rem; }
 }
 
 /* ── phone (≤560) ── */
