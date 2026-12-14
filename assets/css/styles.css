@@ -54,6 +54,7 @@
   --ease:     cubic-bezier(.2, .7, .2, 1);
   --spring:   cubic-bezier(.34, 1.56, .64, 1);
 
+  --maxw-wide: 160rem; /* header and footer */
   --maxw:     120rem;
   --gutter:   2.4rem;
   --header-h: 10.4rem;
@@ -204,7 +205,7 @@ body.gc-lock { overflow: hidden; }
 }
 .site-header.scrolled { --header-h: 8.4rem; }
 .site-header.scrolled::before { opacity: 1; }
-.header-inner { width: min(160rem, 100% - var(--gutter) * 2); display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; }
+.header-inner { width: min(var(--maxw-wide), 100% - var(--gutter) * 2); display: flex; align-items: center; justify-content: space-between; gap: 2.4rem; }
 
 .brand { display: flex; align-items: center; gap: 1.6rem; color: var(--white); text-decoration: none; }
 .brand img { width: 10.4rem; height: auto; transition: width .35s var(--ease); }
@@ -714,6 +715,7 @@ body.gc-lock { overflow: hidden; }
 .site-footer a:not(.btn):hover { color: var(--white); }
 
 
+.site-footer > .gc-wrap { width: min(var(--maxw-wide), 100% - var(--gutter) * 2); }
 .footer-grid {
   display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
   gap: 4rem; padding-bottom: clamp(4.8rem, 6vw, 7.2rem);
