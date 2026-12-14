@@ -533,18 +533,6 @@ strong { color: var(--ink); font-weight: 600; }
 .svc-copy p { font-size: 1.05rem; margin-bottom: 1.6rem; }
 .svc-panel .btn-dark { background: var(--white); color: var(--ink); --fill: var(--sand); }
 
-/* floating cursor preview */
-.svc-preview { position: fixed; left: 0; top: 0; z-index: 30; width: 340px; height: 240px; pointer-events: none; will-change: transform; }
-.svc-preview-inner {
-  position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
-  box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
-  opacity: 0; transform: scale(.4) rotate(var(--rot, 0deg));
-  transition: opacity .35s, transform .55s var(--ease);
-}
-.svc-preview.show .svc-preview-inner { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
-.svc-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transform: scale(1.25); transition: clip-path .6s var(--ease), transform .9s var(--ease); }
-.svc-preview img.active { clip-path: inset(0); transform: scale(1); z-index: 1; }
-@media (hover: none), (pointer: coarse) { .svc-preview { display: none; } }
 
 @media (max-width: 1200px) {
   .svc-tags { display: none; }
@@ -564,5 +552,4 @@ strong { color: var(--ink); font-weight: 600; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }
   .marquee-track { animation: none; }
-  .svc-preview { display: none; }
 }

@@ -182,42 +182,8 @@
         li.classList.add("open");
         head.setAttribute("aria-expanded", "true");
       }
-      hidePreview();
     });
   });
-
-  /* ---------- Services cursor preview (desktop) ---------- */
-  const preview = document.querySelector(".svc-preview");
-  const pImgs = preview ? [...preview.querySelectorAll("img")] : [];
-  let px = 0, py = 0, tx = 0, ty = 0, raf = null;
-  function hidePreview() { if (preview) preview.classList.remove("show"); }
-  if (preview && finePointer && !reduceMotion) {
-    const tick = () => {
-      const dx = tx - px;
-      px += dx * 0.14;
-      py += (ty - py) * 0.14;
-      preview.style.transform = `translate3d(${px - 170}px, ${py - 120}px, 0)`;
-      preview.style.setProperty("--rot", `${Math.max(-12, Math.min(12, dx * 0.12))}deg`);
-      raf = Math.abs(dx) + Math.abs(ty - py) > 0.3 || preview.classList.contains("show") ? requestAnimationFrame(tick) : null;
-    };
-    const move = (e) => {
-      tx = e.clientX; ty = e.clientY;
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    svcs.forEach((li) => {
-      const head = li.querySelector(".svc-head");
-      head.addEventListener("mouseenter", (e) => {
-        if (li.classList.contains("open")) return;
-        if (!preview.classList.contains("show")) { px = tx = e.clientX; py = ty = e.clientY; }
-        pImgs.forEach((im) => im.classList.toggle("active", im.dataset.index === li.dataset.index));
-        preview.classList.add("show");
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
-      head.addEventListener("mousemove", move);
-      head.addEventListener("mouseleave", hidePreview);
-    });
-    window.addEventListener("scroll", hidePreview, { passive: true });
-  }
 
   /* ---------- Feature cards: cursor spotlight ---------- */
   document.querySelectorAll(".feature").forEach((f) => {
