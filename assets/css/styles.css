@@ -713,16 +713,10 @@ body.gc-lock { overflow: hidden; }
 .site-footer a:not(.btn) { color: inherit; text-decoration: none; transition: color .3s; }
 .site-footer a:not(.btn):hover { color: var(--white); }
 
-.footer-cta {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 3.2rem;
-  padding-bottom: clamp(4.8rem, 6vw, 7.2rem); border-bottom: .1rem solid rgba(255, 255, 255, .1);
-}
-.footer-cta h2 { margin: 0; font-size: clamp(3.6rem, 4.6vw, 6.4rem); font-weight: 700; letter-spacing: -.04em; color: var(--white); }
-.footer-cta-actions { display: flex; flex-wrap: wrap; gap: 1.2rem; }
 
 .footer-grid {
   display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
-  gap: 4rem; padding: clamp(4.8rem, 6vw, 7.2rem) 0;
+  gap: 4rem; padding-bottom: clamp(4.8rem, 6vw, 7.2rem);
 }
 .footer-about .brand img { width: 8.4rem; }
 .footer-about p { max-width: 34rem; margin: 2rem 0 0; font-size: 1.5rem; }
@@ -861,7 +855,6 @@ body.gc-lock { overflow: hidden; }
   .lightbox { padding: 6rem 1.2rem; }
   .lb-prev, .lb-next { top: auto; bottom: 1rem; translate: none; }
   .footer-grid { grid-template-columns: minmax(0, 1fr); }
-  .footer-cta-actions { width: 100%; }
 }
 
 /* ── short or narrow screens: the quality stage keeps everything in view ── */
