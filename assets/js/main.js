@@ -22,7 +22,7 @@
    13. Magnetic buttons
    14. Scroll-lit statements
    15. Parallax collage (About)
-   16. Quality: scroll-expanding image
+   16. Quality: entrance on view
    17. Scroll loop
    18. Count-up numbers
    19. Footer year
@@ -38,7 +38,6 @@
 
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tablet = window.matchMedia("(max-width: 820px)");
 
   const lockScroll = (on) => document.body.classList.toggle("gc-lock", on);
 
@@ -305,26 +304,17 @@
     });
   };
 
-  /* 16. Quality: scroll-expanding image --------------------------------- */
-  // CSS defaults are the final (expanded) state, so the section reads fine
-  // without JS; here we only drive the progress while it is pinned.
+  /* 16. Quality: full photo, content enters in one go ------------------ */
   const detail = $(".detail");
-  const updateDetail = () => {
-    if (!detail || reduceMotion) return;
-    const r = detail.getBoundingClientRect();
-    const travel = r.height - window.innerHeight;
-    const p = clamp01(-r.top / (travel || 1));
-    const e = easeOut(clamp01(p / 0.5)); // expansion, eased
-    const [baseX, baseY] = tablet.matches ? [6, 18] : [22, 14];
-    const set = (name, value) => detail.style.setProperty(name, value);
-    set("--ins-x", `${((1 - e) * baseX).toFixed(2)}%`);
-    set("--ins-y", `${((1 - e) * baseY).toFixed(2)}%`);
-    set("--rad", `${((1 - e) * 2.8).toFixed(2)}rem`);
-    set("--sc", (1.25 - 0.25 * e).toFixed(3));
-    set("--shade", e.toFixed(3));
-    set("--co", clamp01((p - 0.32) / 0.25).toFixed(3));
-    set("--p", clamp01((p - 0.35) / 0.6).toFixed(3));
-  };
+  if (detail && !reduceMotion) {
+    detail.classList.add("is-armed");
+    const detailIO = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      detail.classList.add("in");
+      detailIO.disconnect();
+    }, { threshold: 0.3 });
+    detailIO.observe(detail);
+  }
 
   /* 17. Scroll loop (one rAF per frame) --------------------------------- */
   let ticking = false;
@@ -334,7 +324,6 @@
     requestAnimationFrame(() => {
       updateLit();
       updateParallax();
-      updateDetail();
       ticking = false;
     });
   };

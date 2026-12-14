@@ -9,7 +9,7 @@
     6. Intro (scroll-lit statement, stats)
     7. About (parallax collage, seal, values, brand ticker)
     8. Services (marquee, accordion list)
-    9. Quality (scroll-expanding image)
+    9. Quality (full-bleed photo, entrance on view)
    10. Why work with us (bento grid)
    11. Gallery & lightbox
    12. Testimonials
@@ -23,7 +23,7 @@
    1rem = 10px (see Base). Above 1920px the root scales with the viewport,
    so 4K / 5K keep the same layout at a larger size. Media queries are in px.
    No inline styles: JS only sets custom properties for continuous values
-   (--mx/--my, --tx/--ty, --py, the Quality section's --ins-*) and toggles
+   (--mx/--my, --tx/--ty, --py) and toggles
    classes.
    ========================================================================== */
 
@@ -490,54 +490,60 @@ body.gc-lock { overflow: hidden; }
 
 
 /* ══════════ 9. QUALITY ══════════
-   A tall section with a sticky stage: the photo opens from a rounded card
-   to full screen as you scroll. JS sets the custom properties; their
-   defaults are the final state, so the section reads fine without JS. */
-.detail { position: relative; height: 230vh; background: var(--black); }
-.detail-sticky {
-  position: sticky; top: 0; overflow: hidden; isolation: isolate;
+   Full-bleed photo from the first frame. When the section comes into view
+   JS adds .in and everything enters at once in a short stagger. The hidden
+   state only applies once JS has armed the section (.is-armed), so the
+   section reads fine without JS. */
+.detail { position: relative; background: var(--black); }
+.detail-stage {
+  position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; justify-content: flex-end;
-  height: 100vh; height: 100svh;
+  min-height: 100vh; min-height: 100svh;
+  padding-top: calc(var(--header-h) + 4rem);
   color: rgba(255, 255, 255, .82);
 }
-.detail-media { position: absolute; inset: 0; z-index: -1; clip-path: inset(var(--ins-y, 0%) var(--ins-x, 0%) round var(--rad, 0rem)); will-change: clip-path; }
-.detail-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(var(--sc, 1)); will-change: transform; }
-.detail-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 35%, rgba(0, 0, 0, .85) 100%); opacity: var(--shade, 1); }
+.detail-media { position: absolute; inset: 0; z-index: -1; }
+.detail-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 2.4s var(--ease); }
+.detail-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 35%, rgba(0, 0, 0, .85) 100%); }
 
 .detail-content {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: end; gap: 4.8rem;
   padding-bottom: 3.6rem;
-  opacity: var(--co, 1); transform: translateY(calc((1 - var(--co, 1)) * 4.8rem));
 }
 .detail .eyebrow { color: rgba(255, 255, 255, .7); }
-.detail h2 { margin: 0; font-size: clamp(4.2rem, 5.8vw, 8.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; color: var(--white); }
+.detail h2 { margin: 0; font-size: clamp(4.2rem, 5vw, 7.6rem); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; color: var(--white); }
 .detail-side p { margin-bottom: 1.8rem; font-size: 1.7rem; }
 .detail-points { margin-bottom: 2.4rem; }
 .detail-points li {
   display: flex; align-items: center; gap: 1.4rem;
   padding: 1.1rem 0; border-top: .1rem solid rgba(255, 255, 255, .16);
   font-family: var(--font-head); font-weight: 500; color: var(--white); cursor: default;
-  transition: padding .5s var(--ease);
 }
 .detail-points li:last-child { border-bottom: .1rem solid rgba(255, 255, 255, .16); }
-.detail-points li:hover { padding-left: 1rem; }
-.check { position: relative; flex: none; width: 2.4rem; height: 2.4rem; border: .15rem solid var(--sand); border-radius: 50%; transition: background .35s, transform .6s var(--spring); }
+.check { position: relative; flex: none; width: 2.4rem; height: 2.4rem; border: .15rem solid var(--sand); border-radius: 50%; transition: background .4s var(--ease); }
 .check::after {
   content: ""; position: absolute; left: .75rem; top: .4rem; width: .5rem; height: 1rem;
   border: solid var(--sand); border-width: 0 .18rem .18rem 0;
-  transform: rotate(45deg); transition: border-color .35s;
+  transform: rotate(45deg); transition: border-color .4s var(--ease);
 }
-.detail-points li:hover .check { background: var(--sand); transform: scale(1.15) rotate(-12deg); }
+.detail-points li:hover .check { background: var(--sand); }
 .detail-points li:hover .check::after { border-color: var(--ink); }
 
 .detail-progress {
   display: flex; align-items: center; gap: 1.8rem; padding-bottom: 3rem;
   font-family: var(--font-head); font-size: 1.15rem; letter-spacing: .18em; text-transform: uppercase;
   color: rgba(255, 255, 255, .6);
-  opacity: var(--co, 1);
 }
 .dp-track { flex: 1; height: .2rem; overflow: hidden; border-radius: .2rem; background: rgba(255, 255, 255, .18); }
-.dp-fill { height: 100%; background: var(--sand); transform: scaleX(var(--p, 1)); transform-origin: left; }
+.dp-fill { height: 100%; background: var(--sand); transform-origin: left; transition: transform 1.6s var(--ease) .5s; }
+
+/* entrance: one stagger for the whole block */
+.detail :is(.detail-head, .detail-side, .detail-progress) { transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.detail .detail-side { transition-delay: .12s; }
+.detail .detail-progress { transition-delay: .24s; }
+.detail.is-armed:not(.in) :is(.detail-head, .detail-side, .detail-progress) { opacity: 0; transform: translateY(3.2rem); }
+.detail.is-armed:not(.in) .detail-media img { transform: scale(1.08); }
+.detail.is-armed:not(.in) .dp-fill { transform: scaleX(0); }
 
 
 /* ══════════ 10. WHY WORK WITH US ══════════ */
@@ -847,7 +853,6 @@ body.gc-lock { overflow: hidden; }
   .svc-icon { width: 4.6rem; height: 4.6rem; }
   .svc-panel-body { grid-template-columns: minmax(0, 1fr); padding: .4rem 2rem 3rem; }
 
-  .detail { height: 210vh; }
   .detail-content { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 2.4rem; }
   .detail-progress { padding-bottom: 2.2rem; }
 }
