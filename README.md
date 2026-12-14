@@ -47,7 +47,7 @@ the other Drupal-hosted sites:
 | `hover: none` | no rolling labels |
 | `prefers-reduced-motion` | animations off |
 
-Tested at 390, 768, 1440, 1920, 2560 and 3840 px wide.
+Tested at 390, 768, 1024, 1440, 1920, 2560, 3840 (4K) and 5120 (5K) px wide.
 
 ## Publishing
 

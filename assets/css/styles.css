@@ -11,13 +11,13 @@
     8. Services (marquee, accordion list)
     9. Quality (full-bleed photo, entrance on view)
    10. Why work with us (bento grid)
-   11. Gallery & lightbox
+   11. Gallery (carousel) & lightbox
    12. Testimonials
    13. Contact
    14. Footer & call button
    15. Keyframes
    16. Drupal theme guards
-   17. Responsive (≤1200, ≤1024, ≤820, ≤560)
+   17. Responsive (≤1200, ≤1024, ≤820, ≤560; above 1920 the root scales)
    18. Reduced motion & touch
 
    1rem = 10px (see Base). Above 1920px the root scales with the viewport,
@@ -130,10 +130,6 @@ body.gc-lock { overflow: hidden; }
 .gc-head p:last-child { max-width: 58rem; }
 .h-soft { color: var(--muted); }
 .dark .h-soft { color: rgba(255, 255, 255, .45); }
-.contact .gc-head h2 { max-width: none; }
-@media (min-width: 821px) {
-  .contact .h-soft { display: block; white-space: nowrap; }
-}
 .muted { color: var(--muted); }
 
 .dark { background: var(--black); color: rgba(255, 255, 255, .72); }
@@ -359,17 +355,13 @@ body.gc-lock { overflow: hidden; }
 .brand-ticker:hover .bt-track { animation-play-state: paused; }
 
 .about-quote {
-  max-width: 115rem; margin-top: clamp(8rem, 11vw, 15rem);
-  font-family: var(--font-head); font-size: clamp(3.2rem, 4.8vw, 6.7rem); font-weight: 600; line-height: 1.12; letter-spacing: -.038em;
+  margin-top: clamp(8rem, 11vw, 15rem);
+  font-family: var(--font-head); font-size: clamp(3.2rem, 3.4vw, 5.2rem); font-weight: 600; line-height: 1.12; letter-spacing: -.038em;
   color: var(--white);
 }
 .about-quote .w { color: rgba(255, 255, 255, .18); }
 .about-quote .w.lit { color: var(--white); }
-/* desktop: exactly two lines */
-@media (min-width: 821px) {
-  .about-quote { max-width: none; font-size: clamp(3.2rem, 3.4vw, 5.2rem); }
-  .about-quote .q-line { display: block; white-space: nowrap; }
-}
+.about-quote .q-line { display: block; white-space: nowrap; } /* desktop: exactly two lines */
 
 
 /* ══════════ 8. SERVICES ══════════ */
@@ -459,8 +451,9 @@ body.gc-lock { overflow: hidden; }
 .detail-stage {
   position: relative; overflow: hidden; isolation: isolate;
   display: flex; flex-direction: column; justify-content: flex-end;
-  min-height: 100vh; min-height: 100svh;
-  padding-top: calc(var(--header-h) + 4rem);
+  /* fills the screen below the fixed header, so a nav jump shows all of it */
+  min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h));
+  padding-top: 4rem;
   color: rgba(255, 255, 255, .82);
 }
 .detail-media { position: absolute; inset: 0; z-index: -1; }
@@ -672,6 +665,8 @@ body.gc-lock { overflow: hidden; }
 
 /* ══════════ 13. CONTACT ══════════ */
 .contact { background: var(--paper); }
+.contact .gc-head h2 { max-width: none; }
+.contact .h-soft { display: block; white-space: nowrap; } /* second sentence on its own line */
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: 3.2rem; }
 
 .quote-form { padding: clamp(2.8rem, 4vw, 4.4rem); border-radius: var(--radius); background: var(--white); box-shadow: 0 1rem 4rem -2.4rem rgba(0, 0, 0, .3); }
@@ -805,7 +800,7 @@ body.gc-lock { overflow: hidden; }
   .footer-col ul, .footer-col address { gap: 0; }
 }
 
-/* ── small tablet (≤820): intro, services and quality stack ── */
+/* ── small tablet (≤820): intro, services, quality and gallery stack ── */
 @media (max-width: 820px) {
   .intro-grid { grid-template-columns: minmax(0, 1fr); }
 
@@ -816,19 +811,20 @@ body.gc-lock { overflow: hidden; }
   .svc-panel-body { grid-template-columns: minmax(0, 1fr); padding: .4rem 2rem 3rem; }
 
   .detail-content { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 4rem; }
-}
 
-/* ── gallery header stacks (≤820) ── */
-@media (max-width: 820px) {
   .gallery-top { flex-direction: column; align-items: flex-start; }
   .slide { height: clamp(26rem, 46vh, 48rem); }
+
+  /* long one-line headlines wrap normally */
+  .about-quote { font-size: clamp(3.2rem, 4.8vw, 6.7rem); }
+  .about-quote .q-line, .contact .h-soft { display: inline; white-space: normal; }
 }
 
 /* ── phone (≤560) ── */
 @media (max-width: 560px) {
   .field-html-code { font-size: 1.6rem; }
   .brand-text small { display: none; }
-  .site-header { --header-h: 8.4rem; }
+  :root, .field-html-code > * { --header-h: 8.4rem; }
   .site-header.scrolled { --header-h: 7.2rem; }
   .brand img { width: 7.6rem; }
   .brand-text strong { font-size: 1.6rem; white-space: nowrap; }
