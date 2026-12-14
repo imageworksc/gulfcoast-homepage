@@ -185,8 +185,8 @@
     });
   });
 
-  /* ---------- Feature cards: cursor spotlight ---------- */
-  document.querySelectorAll(".feature").forEach((f) => {
+  /* ---------- Bento tiles: cursor glow ---------- */
+  document.querySelectorAll(".tile").forEach((f) => {
     f.addEventListener("pointermove", (e) => {
       const r = f.getBoundingClientRect();
       f.style.setProperty("--mx", `${e.clientX - r.left}px`);
